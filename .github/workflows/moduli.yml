@@ -1,0 +1,32 @@
+name: Moduli
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Strumenti
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq pandoc libreoffice-writer-nogui >/dev/null
+      - name: Genera ODT, DOCX e PDF
+        run: make -j2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moduli
+          path: build/
+      - name: Pubblica il rilascio
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd build
+          for f in */*; do cp "$f" "$(dirname "$f")-$(basename "$f")"; done
+          gh release create "$GITHUB_REF_NAME" --title "Modulistica $GITHUB_REF_NAME" --notes-file ../CHANGES.md *-*.odt *-*.docx *-*.pdf
