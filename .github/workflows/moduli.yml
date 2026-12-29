@@ -17,7 +17,7 @@ jobs:
       - name: Strumenti
         run: sudo apt-get update -qq && sudo apt-get install -y -qq pandoc libreoffice-writer-nogui >/dev/null
       - name: Genera ODT, DOCX e PDF
-        run: make -j2
+        run: make
       - uses: actions/upload-artifact@v4
         with:
           name: moduli

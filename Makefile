@@ -13,7 +13,7 @@ build/%.docx: moduli/%.md
 	pandoc $< -o $@
 
 build/%.pdf: build/%.odt
-	soffice --headless --convert-to pdf --outdir $(dir $@) $< >/dev/null
+	soffice -env:UserInstallation=file://$(CURDIR)/build/.lo --headless --convert-to pdf --outdir $(dir $@) $< >/dev/null
 
 clean:
 	rm -rf build
